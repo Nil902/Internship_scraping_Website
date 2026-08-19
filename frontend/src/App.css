@@ -1,0 +1,30 @@
+/* InternKH — Global styles */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: #F7F8FA;
+  color: #0D1117;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid #0A2342;
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background: #EBF0FA;
+  color: #0A2342;
+}
+
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
+
+/* Remove number input arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

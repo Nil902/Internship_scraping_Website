@@ -1,0 +1,37 @@
+/* InternKH — Reset index.css */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #F7F8FA;
+  color: #0D1117;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth focus */
+:focus-visible {
+  outline: 2px solid #0A2342;
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background: #EBF0FA;
+  color: #0A2342;
+}
+
+html {
+  scroll-behavior: smooth;
+}
