@@ -8,9 +8,10 @@ export default function Dashboard() {
     stats: { applications: 0, ai_matches: 0, saved: 0, interviews: 0 },
     recent_applications: [],
     ai_matches: [],
-    profile_strength: 75
+    profile_strength: 0
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -21,7 +22,7 @@ export default function Dashboard() {
           setData(res);
         }
       } catch (err) {
-        console.log('Dashboard data load:', err);
+        if (isMounted) setError(err.message || 'Could not load your dashboard.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -33,7 +34,7 @@ export default function Dashboard() {
 
   const statCards = [
     { icon: "work_outline", value: data.stats.applications, label: "Applications", iconBg: "bg-primary" },
-    { icon: "auto_awesome", value: data.stats.ai_matches, label: "AI Matches", iconBg: "bg-accent" },
+    { icon: "auto_awesome", value: data.stats.ai_matches, label: "Profile Matches", iconBg: "bg-accent" },
     { icon: "bookmark_border", value: data.stats.saved, label: "Saved", iconBg: "bg-info" },
     { icon: "event", value: data.stats.interviews, label: "Interview", iconBg: "bg-warning" },
   ];
@@ -57,6 +58,7 @@ export default function Dashboard() {
 
   return (
     <div className="w-full px-6 md:px-10 xl:px-16 py-10 max-w-container-max mx-auto">
+      {error && <p role="alert" className="mb-6 rounded-xl bg-error-bg text-error px-4 py-3 text-sm">{error}</p>}
       <h1 className="font-display font-bold text-[26px] text-primary">
         Welcome back, {data.user_name} 👋
       </h1>
@@ -124,7 +126,7 @@ export default function Dashboard() {
           {/* AI Matches */}
           <section>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display font-bold text-[18px] text-text-hi">AI Matched Internships</h2>
+              <h2 className="font-display font-bold text-[18px] text-text-hi">Matched Internships</h2>
               <Link to="/internships" className="text-primary text-[13px] font-semibold hover:underline">
                 Explore All
               </Link>
@@ -164,7 +166,7 @@ export default function Dashboard() {
           {/* Profile Strength */}
           <div className="bg-white rounded-2xl p-6 shadow-card">
             <h3 className="font-display font-bold text-[16px] text-text-hi mb-1">Profile Strength</h3>
-            <p className="text-text-lo text-[13px] mb-4">Complete your profile for better AI matches.</p>
+            <p className="text-text-lo text-[13px] mb-4">Complete your profile for better matches.</p>
 
             <div className="w-full bg-surface-2 rounded-full h-2.5 overflow-hidden mb-2">
               <div className="bg-accent h-full rounded-full transition-all duration-500" style={{ width: `${data.profile_strength}%` }} />
@@ -185,8 +187,8 @@ export default function Dashboard() {
             <div className="space-y-2">
               {[
                 { icon: "search", label: "Browse Internships", desc: "Find new opportunities", to: "/internships" },
-                { icon: "auto_awesome", label: "AI Match Explorer", desc: "View personalized recommendations", to: "/ai-match" },
-                { icon: "description", label: "CV Feedback", desc: "Improve your CV with AI", to: "/cv-feedback" },
+                { icon: "auto_awesome", label: "Match Explorer", desc: "View personalized recommendations", to: "/ai-match" },
+                { icon: "description", label: "CV Feedback", desc: "Review your CV structure", to: "/cv-feedback" },
                 { icon: "bookmark", label: "Application Tracker", desc: "Track interview statuses", to: "/dashboard/applications" },
               ].map((act) => (
                 <Link

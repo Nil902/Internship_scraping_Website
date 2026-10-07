@@ -5,19 +5,19 @@ const steps = [
     step: '01',
     icon: 'person_add',
     title: 'Create Your Profile',
-    desc: 'Sign up and build your student profile in minutes. Add your university, major, skills, and upload your CV.',
+    desc: 'Sign up and add your major, skills, interests, availability, and preferred location.',
   },
   {
     step: '02',
     icon: 'auto_awesome',
-    title: 'Get AI-Matched',
-    desc: 'Our Gemini AI engine analyses your profile and surfaces internships that genuinely fit your skills and goals.',
+    title: 'Compare Your Fit',
+    desc: 'See how your skills, interests, major, and location relate to each open listing.',
   },
   {
     step: '03',
     icon: 'send',
     title: 'Apply with Confidence',
-    desc: 'Apply directly through InternKH. Every listing is verified — no fake jobs, no full-time roles disguised as internships.',
+    desc: 'Open the original listing to apply, then mark it as applied in your personal tracker.',
   },
 ];
 
@@ -25,25 +25,25 @@ const features = [
   {
     icon: 'hub',
     title: 'Comprehensive Aggregation',
-    desc: 'We aggregate opportunities from BongThom, JobNet, and university job boards so you never miss a listing.',
+    desc: 'Search current student focused listings and follow each opportunity to its original source.',
     color: 'bg-primary-pale text-primary',
   },
   {
     icon: 'psychology',
-    title: 'The AI Matching Engine',
-    desc: 'Our engine understands context — not just keywords — to surface internships aligned with your actual skills and growth potential.',
+    title: 'Profile Matching',
+    desc: 'Listings are ranked by shared skills, interests, major, and preferred location.',
     color: 'bg-accent-light text-accent',
   },
   {
     icon: 'description',
     title: 'CV Feedback',
-    desc: 'Upload your CV and get instant, actionable feedback from our AI to improve your chances before you apply.',
+    desc: 'Paste your CV text for a quick structural review of skills, education, experience, and contact details.',
     color: 'bg-info-bg text-info',
   },
   {
-    icon: 'support_agent',
-    title: 'AI Career Assistant',
-    desc: 'Chat with our AI career coach for personalised advice on interviews, career paths, and skill development.',
+    icon: 'bookmark',
+    title: 'Application Tracker',
+    desc: 'Save roles and record where you have applied so your search stays organised.',
     color: 'bg-warning-bg text-warning',
   },
 ];
@@ -61,7 +61,7 @@ export default function HowItWork() {
           Intelligent matching for your career
         </h1>
         <p className="text-text-md text-[17px] max-w-2xl mx-auto leading-relaxed">
-          InternKH bridges the gap between ambitious students and Cambodia's top opportunities using Gemini AI — to find the perfect fit, not just the next listing.
+          Search internship opportunities and find roles that share your interests and skills.
         </p>
       </section>
 
@@ -127,14 +127,14 @@ export default function HowItWork() {
           <div>
             <h2 className="font-display font-bold text-[22px] text-text-hi mb-3">Privacy & Data Handling</h2>
             <p className="text-text-md text-[15px] leading-relaxed mb-5">
-              Your data belongs to you. The information you provide — CVs, portfolios, and personal details — is used strictly for matching you with relevant internship opportunities and is never sold to third parties.
+              Your profile and saved listings stay in your account. CV text is reviewed when you submit it and is not stored in your profile.
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                'Data encrypted in transit and at rest',
-                'We never sell your personal information',
+                'Password stored as a secure hash',
+                'Basic account details visible to admins',
                 'Delete your account and data at any time',
-                'CV data anonymised before AI processing',
+                'CV feedback uses the text you submit',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2.5 text-[14px] text-text-md">
                   <span className="material-symbols-rounded text-success text-[16px]">check_circle</span>
@@ -152,7 +152,7 @@ export default function HowItWork() {
           Ready to find your internship?
         </h2>
         <p className="text-white/70 text-[16px] mb-10 max-w-lg mx-auto">
-          Join thousands of Cambodian students already using InternKH.
+          Start exploring opportunities and build a profile that helps you focus your search.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link to="/internships" className="inline-flex items-center gap-2 bg-white text-primary font-bold text-[15px] px-8 py-4 rounded-xl hover:bg-surface-2 transition-all shadow-lg">
@@ -160,7 +160,7 @@ export default function HowItWork() {
             Browse Internships
           </Link>
           <Link to="/signup" className="inline-flex items-center gap-2 bg-accent text-white font-bold text-[15px] px-8 py-4 rounded-xl hover:opacity-90 transition-all shadow-lg">
-            Get AI Matches
+            Create a Profile
             <span className="material-symbols-rounded text-[18px]">arrow_forward</span>
           </Link>
         </div>

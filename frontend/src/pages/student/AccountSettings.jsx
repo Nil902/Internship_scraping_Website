@@ -1,61 +1,69 @@
+import { useContext, useState } from 'react';
+import { AuthContext } from '../../context/AuthContext';
+import { api } from '../../api/client';
+
 export default function AccountSettings() {
+  const { user, logout } = useContext(AuthContext);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const changePassword = async (event) => {
+    event.preventDefault();
+    setBusy(true); setError(''); setMessage('');
+    try {
+      await api.post('/auth/change-password', { current_password: currentPassword, new_password: newPassword });
+      setCurrentPassword(''); setNewPassword('');
+      logout('/signin');
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+  const deleteAccount = async (event) => {
+    event.preventDefault();
+    if (!window.confirm('Permanently delete your account and all saved data?')) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      await api.post('/auth/delete-account', { password: deletePassword });
+      logout('/');
+    } catch (err) { setError(err.message); setBusy(false); }
+  };
   return (
-    <div className="w-full max-w-2xl mx-auto px-gutter py-stack-lg">
-      <div className="mb-stack-lg">
-        <h1 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2">Account Settings</h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant">Manage your account preferences and security settings.</p>
+    <main className="w-full max-w-3xl mx-auto px-6 py-12">
+      <div className="mb-8">
+        <p className="text-xs font-bold tracking-widest uppercase text-accent mb-2">Your account</p>
+        <h1 className="font-display font-extrabold text-3xl text-primary">Account settings</h1>
+        <p className="text-text-md mt-2">Manage your sign in details and personal data.</p>
       </div>
-
+      {message && <p role="status" className="mb-5 rounded-xl bg-success-bg text-success px-4 py-3 text-sm">{message}</p>}
+      {error && <p role="alert" className="mb-5 rounded-xl bg-error-bg text-error px-4 py-3 text-sm">{error}</p>}
       <div className="space-y-6">
-        {/* Email / Password */}
-        <div className="bg-surface-container-lowest rounded-xl p-6 border border-border-light shadow-[0_4px_15px_rgba(26,54,93,0.05)]">
-          <h2 className="font-headline-md text-headline-md text-primary mb-5">Account Security</h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block font-label-md text-label-md text-heading-near-black mb-1.5" htmlFor="email">Email Address</label>
-              <input className="w-full px-4 py-2.5 border border-border-light rounded-lg bg-surface focus:outline-none focus:border-primary font-body-md text-body-md" id="email" type="email" defaultValue="sok.dara@student.edu.kh" />
-            </div>
-            <div>
-              <label className="block font-label-md text-label-md text-heading-near-black mb-1.5" htmlFor="newPassword">New Password</label>
-              <input className="w-full px-4 py-2.5 border border-border-light rounded-lg bg-surface focus:outline-none focus:border-primary font-body-md text-body-md" id="newPassword" type="password" placeholder="••••••••" />
-            </div>
-            <button className="bg-primary text-on-primary font-label-md text-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors">
-              Update Security
-            </button>
-          </div>
-        </div>
-
-        {/* Notifications */}
-        <div className="bg-surface-container-lowest rounded-xl p-6 border border-border-light shadow-[0_4px_15px_rgba(26,54,93,0.05)]">
-          <h2 className="font-headline-md text-headline-md text-primary mb-5">Notification Preferences</h2>
-          <div className="space-y-4">
-            {[
-              { id: 'notif-match', label: 'New AI Match Recommendations', desc: 'Get notified when new internships match your profile' },
-              { id: 'notif-app', label: 'Application Status Updates', desc: 'Receive updates when your application status changes' },
-              { id: 'notif-news', label: 'InternKH Newsletter', desc: 'Weekly career tips and platform updates' },
-            ].map((n) => (
-              <div key={n.id} className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-label-md text-label-md text-on-surface">{n.label}</p>
-                  <p className="font-body-md text-body-md text-on-surface-variant text-sm">{n.desc}</p>
-                </div>
-                <input id={n.id} type="checkbox" defaultChecked className="w-5 h-5 rounded text-primary border-border-light focus:ring-primary mt-0.5 shrink-0 cursor-pointer" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Danger Zone */}
-        <div className="bg-surface-container-lowest rounded-xl p-6 border border-error-container shadow-[0_4px_15px_rgba(26,54,93,0.05)]">
-          <h2 className="font-headline-md text-headline-md text-error mb-3">Danger Zone</h2>
-          <p className="font-body-md text-body-md text-on-surface-variant mb-4">
-            Permanently delete your account and all associated data. This action cannot be undone.
-          </p>
-          <button className="border border-error text-error font-label-md text-label-md px-6 py-2.5 rounded-xl hover:bg-error-container transition-colors">
-            Delete My Account
-          </button>
-        </div>
+        <section className="bg-white rounded-2xl shadow-card p-6 md:p-8">
+          <h2 className="font-display font-bold text-xl text-primary mb-1">Account security</h2>
+          <p className="text-sm text-text-md mb-6">Signed in as <strong>{user?.email}</strong></p>
+          <form onSubmit={changePassword} className="space-y-4">
+            <label className="block text-sm font-semibold text-text-hi">Current password
+              <input required type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} className="mt-1.5 w-full rounded-xl border border-surface-3 px-4 py-3 outline-none focus:border-primary" />
+            </label>
+            <label className="block text-sm font-semibold text-text-hi">New password
+              <input required minLength={10} maxLength={72} type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="mt-1.5 w-full rounded-xl border border-surface-3 px-4 py-3 outline-none focus:border-primary" />
+              <span className="block text-xs font-normal text-text-lo mt-1">Use at least 10 characters.</span>
+            </label>
+            <button disabled={busy} className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-light disabled:opacity-50">Update password</button>
+          </form>
+        </section>
+        <section className="bg-white rounded-2xl shadow-card p-6 md:p-8 border border-error/20">
+          <h2 className="font-display font-bold text-xl text-error mb-2">Delete account</h2>
+          <p className="text-sm text-text-md mb-5">Permanently removes your profile, saved listings, and match history. This cannot be undone.</p>
+          <form onSubmit={deleteAccount} className="space-y-4">
+            <label className="block text-sm font-semibold text-text-hi">Confirm your password
+              <input required type="password" autoComplete="current-password" value={deletePassword} onChange={e => setDeletePassword(e.target.value)} className="mt-1.5 w-full rounded-xl border border-surface-3 px-4 py-3 outline-none focus:border-error" />
+            </label>
+            <button disabled={busy} className="rounded-xl border border-error px-6 py-3 text-sm font-semibold text-error hover:bg-error-bg disabled:opacity-50">Delete my account</button>
+          </form>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

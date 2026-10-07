@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { api } from '../../api/client';
 
 export default function UserManagement() {
@@ -6,23 +6,25 @@ export default function UserManagement() {
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState('All Roles');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
+      setError('');
       const data = await api.get('/admin/users', { search });
       setUsers(data || []);
     } catch (err) {
-      console.error('Failed to load users:', err);
+      setError(err.message || 'Could not load users. Try again.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [search]);
 
   useEffect(() => {
     const timer = setTimeout(loadUsers, 200);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [loadUsers]);
 
   const toggleSuspend = async (user) => {
     const newStatus = !user.is_active;
@@ -30,9 +32,9 @@ export default function UserManagement() {
     if (window.confirm(`Are you sure you want to ${actionName} this user account?`)) {
       try {
         await api.patch(`/admin/users/${user.id}/status`, { is_active: newStatus });
-        setUsers(users.map(u => u.id === user.id ? { ...u, is_active: newStatus, status: newStatus ? 'Active' : 'Suspended' } : u));
+        setUsers(previous => previous.map(u => u.id === user.id ? { ...u, is_active: newStatus, status: newStatus ? 'Active' : 'Suspended' } : u));
       } catch (err) {
-        alert(err.message || 'Failed to update user status');
+        setError(err.message || 'Could not update this account. Try again.');
       }
     }
   };
@@ -49,6 +51,8 @@ export default function UserManagement() {
           <p className="text-text-md text-[15px]">View and manage all registered student and admin accounts.</p>
         </div>
       </div>
+
+      {error && <div role="alert" className="mb-6 rounded-xl bg-error-bg px-4 py-3 text-sm text-error">{error}</div>}
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row gap-3 mb-8">

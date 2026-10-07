@@ -5,12 +5,16 @@ Pairs with FastAPI + PostgreSQL (SQLite-compatible for early MVP).
 Install: pip install sqlmodel psycopg2-binary --break-system-packages
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional, List
 from enum import Enum
 
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import UniqueConstraint
+
+def utc_now_naive() -> datetime:
+    """UTC timestamp for existing database columns stored without timezone metadata."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 # ---------------------------------------------------------------------------
@@ -35,10 +39,11 @@ class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     email: str = Field(unique=True, index=True)
     hashed_password: str
+    token_version: int = Field(default=0)
     role: str = Field(default="student") # "student" or "admin"
     is_active: bool = Field(default=True)
     is_verified: bool = Field(default=False)  # e.g. university email verification, future use
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now_naive)
 
     profile: Optional["StudentProfile"] = Relationship(back_populates="user")
     saved_listings: List["SavedListing"] = Relationship(back_populates="user")
@@ -57,6 +62,7 @@ class StudentProfile(SQLModel, table=True):
 
     name: str
     major: str
+    university: Optional[str] = None
     skills: str          # comma-separated or JSON-encoded list, e.g. '["Excel","Python"]'
     interests: str        # comma-separated or JSON-encoded list
     availability: str     # e.g. "Summer 2026", "Part-time during semester"
@@ -64,7 +70,7 @@ class StudentProfile(SQLModel, table=True):
     cv_text: Optional[str] = None          # extracted text, used for CV feedback + caching key
     cv_text_hash: Optional[str] = Field(default=None, index=True)  # sha256 of cv_text, for Redis cache key reuse
 
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=utc_now_naive)
 
     user: Optional[User] = Relationship(back_populates="profile")
 
@@ -94,9 +100,10 @@ class InternshipListing(SQLModel, table=True):
     source: str = Field(index=True)   # khmer24, bongthom, jobnet, telegram, manual...
     link: str = Field(index=True)     # unique constraint above — scraper upserts on this
     is_active: bool = Field(default=True, index=True)  # false once expired/removed
+    review_status: str = Field(default="approved", index=True)  # pending, approved, rejected, archived
 
-    date_added: datetime = Field(default_factory=datetime.utcnow)
-    date_updated: datetime = Field(default_factory=datetime.utcnow)
+    date_added: datetime = Field(default_factory=utc_now_naive)
+    date_updated: datetime = Field(default_factory=utc_now_naive)
 
     saved_by: List["SavedListing"] = Relationship(back_populates="listing")
 
@@ -114,8 +121,8 @@ class SavedListing(SQLModel, table=True):
     listing_id: int = Field(foreign_key="internship_listings.id", index=True)
 
     status: ApplicationStatus = Field(default=ApplicationStatus.saved)
-    saved_at: datetime = Field(default_factory=datetime.utcnow)
-    status_updated_at: datetime = Field(default_factory=datetime.utcnow)
+    saved_at: datetime = Field(default_factory=utc_now_naive)
+    status_updated_at: datetime = Field(default_factory=utc_now_naive)
 
     user: Optional[User] = Relationship(back_populates="saved_listings")
     listing: Optional[InternshipListing] = Relationship(back_populates="saved_by")
@@ -137,4 +144,4 @@ class MatchLog(SQLModel, table=True):
     listing_ids: str                         # JSON-encoded list of listing ids retrieved before ranking
     ai_response: str                         # JSON-encoded ranked results + reasoning returned to the user
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now_naive)

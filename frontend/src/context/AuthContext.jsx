@@ -1,56 +1,46 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // On initial load, restore token & user from localStorage
+  // The browser keeps the HttpOnly session cookie; only account display data lives in React state.
   useEffect(() => {
-    const storedToken = localStorage.getItem('access_token');
-    const storedUser = localStorage.getItem('user');
-
-    if (storedToken) {
-      setToken(storedToken);
-      if (storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-        } catch {
-          setUser(null);
-        }
-      }
-    }
-    setLoading(false);
-  }, []);
-
-  const login = useCallback((newToken, userData) => {
-    localStorage.setItem('access_token', newToken);
-    setToken(newToken);
-
-    if (userData) {
-      localStorage.setItem('user', JSON.stringify(userData));
-      setUser(userData);
-    }
-  }, []);
-
-  const logout = useCallback((redirectTo = '/signin') => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');
-    setToken(null);
+    let active = true;
+    api.get('/auth/me').then(freshUser => {
+      if (active) setUser(freshUser);
+    }).catch(() => {
+      if (active) setUser(null);
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const expireSession = () => setUser(null);
+    window.addEventListener('internkh:session-expired', expireSession);
+    return () => window.removeEventListener('internkh:session-expired', expireSession);
+  }, []);
+
+  const login = useCallback((userData) => setUser(userData), []);
+
+  const logout = useCallback(async (redirectTo = '/signin') => {
+    try { await api.post('/auth/logout'); } catch { /* Local state is cleared even if the session expired. */ }
     setUser(null);
     navigate(redirectTo);
   }, [navigate]);
 
   const value = {
-    token,
     user,
     role: user?.role || null,
-    isAuthenticated: !!token,
+    isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
     isStudent: user?.role === 'student',
     login,

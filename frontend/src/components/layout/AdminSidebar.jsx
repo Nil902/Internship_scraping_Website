@@ -1,16 +1,27 @@
-import { useContext } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { useContext, useEffect, useState } from 'react';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { api } from '../../api/client';
 
 const navItems = [
   { label: 'Dashboard', icon: 'dashboard', to: '/admin', end: true },
   { label: 'Manage Internships', icon: 'work', to: '/admin/internships' },
   { label: 'User Management', icon: 'people', to: '/admin/users' },
-  { label: 'Verification Queue', icon: 'pending_actions', to: '/admin/verification', badge: '3' },
+  { label: 'Verification Queue', icon: 'pending_actions', to: '/admin/verification' },
 ];
 
 export default function AdminSidebar() {
   const { user, logout } = useContext(AuthContext);
+  const location = useLocation();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/admin/stats').then(stats => {
+      if (active) setPendingCount(stats.pending_verifications || 0);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout('/admin/signin');
@@ -62,9 +73,9 @@ export default function AdminSidebar() {
                   {item.icon}
                 </span>
                 <span className="flex-1">{item.label}</span>
-                {item.badge && (
+                {item.to === '/admin/verification' && pendingCount > 0 && (
                   <span className="w-5 h-5 bg-warning text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {item.badge}
+                    {pendingCount > 9 ? '9+' : pendingCount}
                   </span>
                 )}
               </>
@@ -84,7 +95,7 @@ export default function AdminSidebar() {
               {user?.name || 'Administrator'}
             </p>
             <p className="text-[11px] text-text-lo truncate">
-              {user?.email || 'admin@internkh.com'}
+              {user?.email || 'Administrator'}
             </p>
           </div>
         </div>

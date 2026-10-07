@@ -14,12 +14,12 @@ export default function Footer() {
               InternKH
             </Link>
             <p className="text-white/60 text-[14px] leading-relaxed max-w-sm">
-              Connecting Cambodian university students to verified, genuine internship opportunities powered by intelligent AI matching.
+              Helping Cambodian students discover internships, compare opportunities, and organise their search.
             </p>
             <div className="flex items-center gap-2 pt-2">
               <span className="inline-flex items-center gap-1.5 bg-white/10 text-white/90 text-xs px-3 py-1 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
-                Internships Only — No Full-Time Roles
+                Focused on student opportunities
               </span>
             </div>
           </div>
@@ -37,7 +37,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/ai-match" className="text-white/60 hover:text-white text-[14px] transition-colors">
-                  AI Match
+                  Matches
                 </Link>
               </li>
               <li>
@@ -82,9 +82,8 @@ export default function Footer() {
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-white/40">
           <p>© {new Date().getFullYear()} InternKH. Built for Cambodian students.</p>
           <div className="flex items-center gap-6">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Security</span>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-white">Terms</Link>
           </div>
         </div>
       </div>

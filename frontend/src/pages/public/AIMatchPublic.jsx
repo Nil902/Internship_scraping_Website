@@ -8,6 +8,7 @@ export default function AIMatchPublic() {
   const [matches, setMatches] = useState([]);
   const [selectedField, setSelectedField] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [studentName, setStudentName] = useState('Student');
 
   useEffect(() => {
@@ -18,6 +19,7 @@ export default function AIMatchPublic() {
 
     let isMounted = true;
     setLoading(true);
+    setError('');
     const fetchMatches = async () => {
       try {
         const res = await api.get('/student/matches', { field: selectedField !== 'All' ? selectedField : undefined });
@@ -26,7 +28,7 @@ export default function AIMatchPublic() {
           if (res.student_name) setStudentName(res.student_name);
         }
       } catch (err) {
-        console.error('Failed to load matches:', err);
+        if (isMounted) setError(err.message || 'Could not load matches.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -46,11 +48,11 @@ export default function AIMatchPublic() {
           </div>
           
           <h1 className="font-display font-bold text-[26px] text-primary mb-3 leading-snug">
-            Sign in to use AI Match
+            Sign in to view your matches
           </h1>
           
           <p className="text-text-md text-[15px] mb-8 leading-relaxed">
-            Our Gemini AI engine analyzes your university major, skills, and interests to surface the best internships for you in Cambodia. Create an account or sign in to get started.
+            Compare your profile with open internships by skills, interests, major, and preferred location. Create an account or sign in to get started.
           </p>
           
           <div className="flex flex-col gap-3">
@@ -80,14 +82,15 @@ export default function AIMatchPublic() {
         <div>
           <div className="inline-flex items-center gap-2 bg-accent-light text-accent px-3 py-1 rounded-full text-xs font-bold mb-2">
             <span className="material-symbols-rounded text-sm">auto_awesome</span>
-            Gemini AI Engine Active
+            Profile match explorer
           </div>
           <h1 className="font-display font-bold text-[28px] text-primary">
-            AI Matches for {studentName}
+            Matches for {studentName}
           </h1>
           <p className="text-text-md text-[15px]">
             Ranked opportunities matching your field of study, skills, and preferences.
           </p>
+          <p className="text-text-lo text-[12px] mt-1">Fit scores are indicators based on shared profile details, not hiring predictions.</p>
         </div>
 
         {/* Field Filter */}
@@ -115,12 +118,14 @@ export default function AIMatchPublic() {
       {loading ? (
         <div className="bg-white rounded-3xl p-12 text-center shadow-card">
           <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm font-medium text-text-md">Analyzing your profile & matching internships...</p>
+          <p className="text-sm font-medium text-text-md">Comparing your profile with open internships...</p>
         </div>
+      ) : error ? (
+        <div role="alert" className="bg-white rounded-3xl p-10 text-center shadow-card"><h3 className="font-display font-bold text-lg text-text-hi mb-2">Matches are unavailable</h3><p className="text-sm text-text-md">{error}</p></div>
       ) : matches.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center shadow-card">
           <span className="material-symbols-rounded text-5xl text-text-lo mb-3 inline-block">search_off</span>
-          <h3 className="font-display font-bold text-lg text-text-hi mb-1">No AI matches for this filter</h3>
+          <h3 className="font-display font-bold text-lg text-text-hi mb-1">No matches for this filter</h3>
           <p className="text-sm text-text-md max-w-sm mx-auto mb-6">
             Try switching to "All Fields" to see more opportunities tailored to you.
           </p>

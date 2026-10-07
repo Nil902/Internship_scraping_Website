@@ -5,7 +5,7 @@ import { api } from '../../api/client';
 const FIELDS = ['Computer Science', 'Business', 'Marketing', 'Design', 'NGO & Non-Profit', 'Healthcare', 'Legal'];
 const DURATIONS = ['Any', '1–3 Months', '3–6 Months', '6+ Months'];
 const LOCATIONS = ['Phnom Penh', 'Siem Reap', 'Remote'];
-const STIPENDS = ['Any', 'Paid Only', 'Unpaid OK'];
+const STIPENDS = ['Any', 'Paid Only', 'Unpaid Only'];
 const PER_PAGE = 12;
 
 export default function BrowseInternship() {
@@ -21,6 +21,7 @@ export default function BrowseInternship() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const toggleField = (f) => setSelectedFields(p => p.includes(f) ? p.filter(x => x !== f) : [...p, f]);
   const toggleLocation = (l) => setSelectedLocations(p => p.includes(l) ? p.filter(x => x !== l) : [...p, l]);
@@ -42,6 +43,7 @@ export default function BrowseInternship() {
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
+    setError('');
 
     const fetchListings = async () => {
       try {
@@ -63,7 +65,7 @@ export default function BrowseInternship() {
           setTotalPages(res.total_pages || 1);
         }
       } catch (err) {
-        console.error('Failed to load internships:', err);
+        if (isMounted) setError(err.message || 'Could not load internships.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -198,6 +200,27 @@ export default function BrowseInternship() {
 
       {/* ── Main Listings Area ── */}
       <main className="flex-1 p-6 xl:p-8 overflow-y-auto">
+        <details className="lg:hidden bg-white rounded-2xl shadow-card p-4 mb-6">
+          <summary className="font-semibold text-primary cursor-pointer flex items-center gap-2"><span className="material-symbols-rounded text-lg">tune</span>Search and filter internships</summary>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <label className="text-xs font-semibold text-text-md">Search
+              <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Title, company, keyword" className="block w-full mt-1 border border-surface-3 rounded-xl px-3 py-2.5 text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-text-md">Field
+              <select value={selectedFields[0] || ''} onChange={e => setSelectedFields(e.target.value ? [e.target.value] : [])} className="block w-full mt-1 border border-surface-3 rounded-xl px-3 py-2.5 text-sm"><option value="">All fields</option>{FIELDS.map(value => <option key={value}>{value}</option>)}</select>
+            </label>
+            <label className="text-xs font-semibold text-text-md">Location
+              <select value={selectedLocations[0] || ''} onChange={e => setSelectedLocations(e.target.value ? [e.target.value] : [])} className="block w-full mt-1 border border-surface-3 rounded-xl px-3 py-2.5 text-sm"><option value="">All locations</option>{LOCATIONS.map(value => <option key={value}>{value}</option>)}</select>
+            </label>
+            <label className="text-xs font-semibold text-text-md">Duration
+              <select value={duration} onChange={e => setDuration(e.target.value)} className="block w-full mt-1 border border-surface-3 rounded-xl px-3 py-2.5 text-sm">{DURATIONS.map(value => <option key={value}>{value}</option>)}</select>
+            </label>
+            <label className="text-xs font-semibold text-text-md">Stipend
+              <select value={stipend} onChange={e => setStipend(e.target.value)} className="block w-full mt-1 border border-surface-3 rounded-xl px-3 py-2.5 text-sm">{STIPENDS.map(value => <option key={value}>{value}</option>)}</select>
+            </label>
+            <button onClick={clearAll} className="self-end rounded-xl bg-surface-2 px-3 py-2.5 text-sm font-semibold text-primary">Clear filters</button>
+          </div>
+        </details>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h1 className="font-display font-bold text-[22px] text-primary">Internship Listings</h1>
@@ -232,6 +255,12 @@ export default function BrowseInternship() {
               </div>
             ))}
           </div>
+        ) : error ? (
+          <div role="alert" className="bg-white rounded-2xl p-10 text-center shadow-card my-6">
+            <h3 className="font-display font-bold text-lg text-text-hi mb-2">Listings are unavailable</h3>
+            <p className="text-sm text-text-md mb-5">{error}</p>
+            <button onClick={() => window.location.reload()} className="bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Try again</button>
+          </div>
         ) : listings.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center shadow-card my-6">
             <span className="material-symbols-rounded text-5xl text-text-lo mb-3 inline-block">
@@ -259,31 +288,10 @@ export default function BrowseInternship() {
                 >
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
-                      {/* Smart Company / Source Icon */}
+                      {/* Company identity */}
                       <div className="w-11 h-11 rounded-xl bg-surface-2 border border-surface-3 flex items-center justify-center text-primary font-bold text-[14px] overflow-hidden flex-shrink-0 group-hover:border-primary/30 transition-all">
                         {internship.source === 'Telegram' ? (
                           <span className="material-symbols-rounded text-blue-500 text-[24px]">send</span>
-                        ) : internship.source === 'JobNet' ? (
-                          <img
-                            src="https://www.google.com/s2/favicons?domain=jobnet.com.kh&sz=64"
-                            alt="JobNet"
-                            className="w-6 h-6 object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        ) : internship.source === 'BongThom' ? (
-                          <img
-                            src="https://www.google.com/s2/favicons?domain=bongthom.com&sz=64"
-                            alt="BongThom"
-                            className="w-6 h-6 object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        ) : internship.source === 'CamHR' ? (
-                          <img
-                            src="https://www.google.com/s2/favicons?domain=camhr.com&sz=64"
-                            alt="CamHR"
-                            className="w-6 h-6 object-contain"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
                         ) : (
                           <span>{getInitials(internship.company)}</span>
                         )}
@@ -310,7 +318,7 @@ export default function BrowseInternship() {
                     )}
                     <span className="bg-surface-2 text-text-md text-[11px] px-2.5 py-0.5 rounded-lg flex items-center gap-1 font-medium">
                       <span className="material-symbols-rounded text-[13px]">location_on</span>
-                      {internship.location || 'Phnom Penh'}
+                      {internship.location || 'Unspecified'}
                     </span>
                     <span className="bg-surface-2 text-text-md text-[11px] px-2.5 py-0.5 rounded-lg flex items-center gap-1 font-medium">
                       <span className="material-symbols-rounded text-[13px]">schedule</span>
@@ -348,18 +356,6 @@ export default function BrowseInternship() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {internship.link && (
-                        <a
-                          href={internship.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          title={`Open original on ${internship.source || 'source'}`}
-                          className="text-text-lo hover:text-primary p-1.5 rounded-lg hover:bg-surface-2 transition-colors"
-                        >
-                          <span className="material-symbols-rounded text-[18px]">open_in_new</span>
-                        </a>
-                      )}
                       <span className="text-primary font-semibold text-[13px] group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5">
                         View Details
                         <span className="material-symbols-rounded text-[16px]">chevron_right</span>

@@ -6,18 +6,32 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import engine
 from sqlmodel import Session, select
-from models import InternshipListing
+from models import InternshipListing, utc_now_naive
 from cleaner import is_internship_listing, extract_salary, extract_duration, extract_location, extract_field, extract_smart_title_and_company
-from datetime import datetime
 
-API_ID = os.getenv("TELEGRAM_API_ID", "12345678")
-API_HASH = os.getenv("TELEGRAM_API_HASH", "your_telegram_api_hash")
-
-CHANNELS = ["internshipscambodia", "internshiphub_kh", "cambodiajobs_intern"]
+API_ID = os.getenv("TELEGRAM_API_ID")
+API_HASH = os.getenv("TELEGRAM_API_HASH")
+CHANNELS = [
+    channel.strip().lstrip("@")
+    for channel in os.getenv(
+        "TELEGRAM_CHANNELS",
+        "internshipscambodia,internshiphub_kh,cambodiajobs_intern",
+    ).split(",")
+    if channel.strip()
+]
+SESSION_PATH = os.getenv("TELEGRAM_SESSION_PATH", "internkh_session")
 
 async def scrape_telegram_channels():
+    if not API_ID or not API_HASH:
+        raise RuntimeError("Set TELEGRAM_API_ID and TELEGRAM_API_HASH before running the Telegram importer")
+    try:
+        api_id = int(API_ID)
+    except ValueError as exc:
+        raise RuntimeError("TELEGRAM_API_ID must be an integer") from exc
+    if not CHANNELS:
+        raise RuntimeError("Set at least one channel in TELEGRAM_CHANNELS")
     print("📡 Connecting to Telegram...")
-    client = TelegramClient("internkh_session", API_ID, API_HASH)
+    client = TelegramClient(SESSION_PATH, api_id, API_HASH)
     await client.start()
 
     for channel in CHANNELS:
@@ -43,7 +57,7 @@ async def scrape_telegram_channels():
                             extracted_fld = extract_field(smart_title, text)
 
                             # Real message post date
-                            post_date = message.date.replace(tzinfo=None) if message.date else datetime.utcnow()
+                            post_date = message.date.replace(tzinfo=None) if message.date else utc_now_naive()
 
                             new_listing = InternshipListing(
                                 title=smart_title[:100],
@@ -57,7 +71,8 @@ async def scrape_telegram_channels():
                                 requirements="Check the original Telegram post for application instructions and contact details.",
                                 source="Telegram",
                                 link=link,
-                                is_active=True,
+                                is_active=False,
+                                review_status="pending",
                                 date_added=post_date,
                                 date_updated=post_date
                             )

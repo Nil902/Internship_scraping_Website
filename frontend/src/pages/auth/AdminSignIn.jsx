@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { api } from '../../api/client';
 
 export default function AdminSignIn() {
   const [email, setEmail] = useState('');
@@ -9,7 +10,7 @@ export default function AdminSignIn() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login, logout } = useContext(AuthContext);
+  const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -18,30 +19,15 @@ export default function AdminSignIn() {
     setLoading(true);
 
     try {
-      const formData = new URLSearchParams();
-      formData.append('username', email);
-      formData.append('password', password);
-
-      const response = await fetch('http://localhost:8000/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formData
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || 'Incorrect admin email or password');
-      }
+      const data = await api.login(email, password);
 
       // Check role
       if (data.user?.role !== 'admin') {
-        logout();
+        await api.post('/auth/logout');
         throw new Error('Access Denied: This account is registered as a Student and does not have admin permissions.');
       }
 
-      // Save token and user info
-      login(data.access_token, data.user);
+      login(data.user);
       navigate('/admin');
     } catch (err) {
       setError(err.message);

@@ -1,9 +1,11 @@
 import os
+import secrets
 import bcrypt
 from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 
@@ -11,7 +13,11 @@ from pydantic import BaseModel
 load_dotenv()
 
 # Secret key to sign JWT tokens
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback-super-secret-key")
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY or (os.getenv("APP_ENV") == "production" and len(SECRET_KEY) < 32):
+    if os.getenv("APP_ENV") == "production":
+        raise RuntimeError("SECRET_KEY must be at least 32 characters in production")
+    SECRET_KEY = secrets.token_urlsafe(48)
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # 1 week
 
@@ -56,6 +62,5 @@ def decode_access_token(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         return payload
-    except JWTError:
+    except InvalidTokenError:
         return None
-

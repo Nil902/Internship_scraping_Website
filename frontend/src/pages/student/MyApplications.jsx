@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 export default function MyApplications() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -13,7 +14,7 @@ export default function MyApplications() {
         const data = await api.get('/student/applications');
         if (isMounted) setApplications(data || []);
       } catch (err) {
-        console.log('Applications load:', err);
+        if (isMounted) setError(err.message || 'Could not load your tracker.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -40,12 +41,22 @@ export default function MyApplications() {
 
   const getInitials = (name) => (name || 'IK').slice(0, 2).toUpperCase();
 
+  const updateStatus = async (app, status) => {
+    setError('');
+    try {
+      await api.post('/student/applications', { listing_id: app.listing_id, status });
+      setApplications(items => items.map(item => item.id === app.id ? { ...item, status } : item));
+    } catch (err) {
+      setError(err.message || 'Could not update application status.');
+    }
+  };
+
   return (
     <div className="w-full max-w-container-max mx-auto px-6 md:px-10 xl:px-16 py-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-display font-bold text-[26px] text-primary mb-1">My Applications</h1>
-          <p className="text-text-md text-[15px]">Track the real-time status of your internship applications.</p>
+          <h1 className="font-display font-bold text-[26px] text-primary mb-1">My Internship Tracker</h1>
+          <p className="text-text-md text-[15px]">Keep a personal record of saved roles and applications.</p>
         </div>
         <Link
           to="/internships"
@@ -56,17 +67,19 @@ export default function MyApplications() {
         </Link>
       </div>
 
+      {error && <p role="alert" className="mb-5 rounded-xl bg-error-bg text-error px-4 py-3 text-sm">{error}</p>}
+
       {loading ? (
         <div className="bg-white rounded-2xl p-12 text-center shadow-card">
           <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
           <p className="text-sm text-text-lo">Loading your applications...</p>
         </div>
-      ) : applications.length === 0 ? (
+      ) : applications.length === 0 && !error ? (
         <div className="bg-white rounded-2xl p-12 text-center shadow-card">
           <span className="material-symbols-rounded text-5xl text-text-lo mb-3 inline-block">work_outline</span>
           <h3 className="font-display font-bold text-lg text-text-hi mb-1">No applications yet</h3>
           <p className="text-sm text-text-md max-w-sm mx-auto mb-6">
-            Explore verified internships and submit your first application.
+            Explore internships, apply on the original site, and track your progress here.
           </p>
           <Link
             to="/internships"
@@ -88,8 +101,8 @@ export default function MyApplications() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-[16px] text-text-hi">{app.title}</h3>
-                  <p className="text-text-md text-[13px]">{app.company} · {app.location || 'Phnom Penh'}</p>
-                  <p className="text-text-lo text-[12px] mt-0.5">Applied on {app.saved_at || 'Recent'}</p>
+                  <p className="text-text-md text-[13px]">{app.company} · {app.location || 'Location unspecified'}</p>
+                  <p className="text-text-lo text-[12px] mt-0.5">{app.status === 'saved' ? 'Saved' : 'Tracked'} on {app.saved_at || 'recently'}</p>
                 </div>
               </div>
 
@@ -97,6 +110,14 @@ export default function MyApplications() {
                 <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${getStatusBadge(app.status)}`}>
                   {app.status}
                 </span>
+                <label className="sr-only" htmlFor={`status-${app.id}`}>Update status for {app.title}</label>
+                <select id={`status-${app.id}`} value={app.status} onChange={e => updateStatus(app, e.target.value)} className="rounded-lg border border-surface-3 bg-white px-2 py-1.5 text-xs text-text-md" aria-label={`Update status for ${app.title}`}>
+                  <option value="saved">Saved</option>
+                  <option value="applied">Applied</option>
+                  <option value="interview">Interview</option>
+                  <option value="offer">Offer</option>
+                  <option value="rejected">Rejected</option>
+                </select>
                 <Link
                   to={`/internships/${app.listing_id}`}
                   className="text-xs font-semibold text-primary hover:underline"

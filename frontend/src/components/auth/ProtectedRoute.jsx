@@ -54,5 +54,9 @@ export default function ProtectedRoute({ children, requiredRole }) {
     );
   }
 
+  if (!requiredRole && isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
+
   return children;
 }

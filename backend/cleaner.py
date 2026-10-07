@@ -65,10 +65,10 @@ def extract_duration(text: str) -> str:
         return duration_match.group(1).strip().title()
     return None
 
-def extract_location(text: str) -> str:
+def extract_location(text: str) -> str | None:
     """Detects Cambodian city or remote location from text."""
     if not text:
-        return "Phnom Penh"
+        return None
     lower = text.lower()
     if 'remote' in lower or 'work from home' in lower or 'online' in lower:
         return "Remote"
@@ -82,7 +82,7 @@ def extract_location(text: str) -> str:
         return "Kandal"
     if 'phnom penh' in lower:
         return "Phnom Penh"
-    return "Phnom Penh"
+    return None
 
 def extract_field(title: str, text: str = "") -> str:
     """Classifies job into standardized career fields using word-boundary matching."""

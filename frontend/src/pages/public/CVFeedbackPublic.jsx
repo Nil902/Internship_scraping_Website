@@ -69,7 +69,7 @@ ACTIVITIES:
           </h1>
           
           <p className="text-text-md text-[15px] mb-8 leading-relaxed">
-            Our AI analyzes your CV against Cambodian internship benchmarks and gives you personalized, actionable improvements before you apply. Sign in to analyze your CV.
+            Use a simple CV checklist to spot missing sections and strengthen your draft before you apply. Sign in to review your CV.
           </p>
           
           <div className="flex flex-col gap-3">
@@ -98,10 +98,10 @@ ACTIVITIES:
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 bg-accent-light text-accent px-3 py-1 rounded-full text-xs font-bold mb-2">
           <span className="material-symbols-rounded text-sm">auto_awesome</span>
-          Gemini AI Reviewer
+          CV checklist
         </div>
         <h1 className="font-display font-bold text-[28px] text-primary">
-          AI CV & Resume Feedback
+          CV & Resume Feedback
         </h1>
         <p className="text-text-md text-[15px]">
           Paste your CV text to get instant scoring, strengths, improvement areas, and missing keywords.
@@ -147,6 +147,7 @@ ACTIVITIES:
                   rows={14}
                   value={cvText}
                   onChange={(e) => setCvText(e.target.value)}
+                  maxLength={20000}
                   placeholder="Paste your education, skills, projects, and contact info here..."
                   className="w-full p-4 bg-surface-2 rounded-2xl text-sm text-text-hi border-0 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all font-mono leading-relaxed resize-none"
                 />
@@ -166,12 +167,12 @@ ACTIVITIES:
                 {loading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Analyzing with AI...
+                    Reviewing CV...
                   </>
                 ) : (
                   <>
                     <span className="material-symbols-rounded text-lg">auto_awesome</span>
-                    Analyze CV with AI
+                    Review CV
                   </>
                 )}
               </button>
@@ -186,9 +187,9 @@ ACTIVITIES:
               <div className="w-16 h-16 rounded-2xl bg-primary-pale text-primary flex items-center justify-center mx-auto mb-4">
                 <span className="material-symbols-rounded text-3xl">insights</span>
               </div>
-              <h3 className="font-display font-bold text-lg text-text-hi mb-1">Your AI Evaluation Will Appear Here</h3>
+              <h3 className="font-display font-bold text-lg text-text-hi mb-1">Your CV Review Will Appear Here</h3>
               <p className="text-sm text-text-lo max-w-sm mx-auto">
-                Paste your resume on the left or click "Load Sample CV" and hit Analyze to see your score and recommendations.
+                Paste your resume on the left or load the sample to see a structural checklist and recommendations.
               </p>
             </div>
           ) : (
@@ -198,7 +199,7 @@ ACTIVITIES:
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-xs font-bold uppercase tracking-wider text-text-lo">Resume Quality Score</span>
                   <span className="text-xs font-bold bg-accent-light text-accent px-3 py-1 rounded-full">
-                    {feedback.score >= 80 ? 'Competitive Candidate' : 'Solid Foundation'}
+                    {feedback.score >= 80 ? 'Strong Structure' : 'Developing Structure'}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-3">

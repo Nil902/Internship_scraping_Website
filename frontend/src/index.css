@@ -1,4 +1,8 @@
-/* InternKH — Reset index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* InternKH — Global refinements */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -34,4 +38,15 @@ body {
 
 html {
   scroll-behavior: smooth;
+}
+
+.hero-surface {
+  background: radial-gradient(circle at 82% 20%, rgba(0, 196, 140, .14), transparent 27%),
+    radial-gradient(circle at 16% 82%, rgba(27, 64, 128, .08), transparent 30%), #fff;
+}
+
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

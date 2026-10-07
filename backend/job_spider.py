@@ -7,9 +7,8 @@ import random
 # Add parent directory to path so we can import models and database
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import engine
-from models import InternshipListing
+from models import InternshipListing, utc_now_naive
 from cleaner import is_internship_listing, generate_content_hash, extract_salary, extract_duration, extract_location, extract_field
-from datetime import datetime
 
 USER_AGENTS = [
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -44,7 +43,7 @@ class CambodiaInternshipSpider(scrapy.Spider):
             'Connection': 'keep-alive',
         },
         'COOKIES_ENABLED': True,
-        'ROBOTSTXT_OBEY': False,
+        'ROBOTSTXT_OBEY': True,
     }
 
     def parse(self, response):
@@ -80,7 +79,7 @@ class CambodiaInternshipSpider(scrapy.Spider):
                 if not existing:
                     new_item = InternshipListing(
                         title=title[:100],
-                        company=company or f"{source_name} Partner",
+                        company=company or "Company not specified",
                         field=extracted_fld,
                         location=extracted_loc,
                         duration=extracted_dur,
@@ -90,11 +89,11 @@ class CambodiaInternshipSpider(scrapy.Spider):
                         requirements="See original job posting details.",
                         source=source_name,
                         link=link,
-                        is_active=True,
-                        date_added=datetime.utcnow(),
-                        date_updated=datetime.utcnow()
+                        is_active=False,
+                        review_status="pending",
+                        date_added=utc_now_naive(),
+                        date_updated=utc_now_naive()
                     )
                     session.add(new_item)
                     session.commit()
                     self.log(f"✅ Saved from {source_name}: {title} (Salary: {extracted_salary or 'Unspecified'})")
-

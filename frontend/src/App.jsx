@@ -12,6 +12,7 @@ import HowItWork from './pages/public/HowItWork';
 import AIMatchPublic from './pages/public/AIMatchPublic';
 import CVFeedbackPublic from './pages/public/CVFeedbackPublic';
 import NotFound from './pages/public/NotFound';
+import LegalPage from './pages/public/LegalPage';
 
 // Auth pages
 import SignIn from './pages/auth/SignIn';
@@ -23,7 +24,6 @@ import Dashboard from './pages/student/Dashboard';
 import MyApplications from './pages/student/MyApplications';
 import AIMatches from './pages/student/AIMatches';
 import CVFeedback from './pages/student/CVFeedback';
-import AICareerAssistant from './pages/student/AICareerAssistant';
 import CreateProfile from './pages/student/CreateProfile';
 import AccountSettings from './pages/student/AccountSettings';
 
@@ -50,6 +50,8 @@ function App() {
           <Route path="how-it-works" element={<HowItWork />} />
           <Route path="ai-match" element={<AIMatchPublic />} />
           <Route path="cv-feedback" element={<CVFeedbackPublic />} />
+          <Route path="privacy" element={<LegalPage />} />
+          <Route path="terms" element={<LegalPage />} />
 
           {/* Auth */}
           <Route path="signin" element={<SignIn />} />
@@ -60,7 +62,6 @@ function App() {
           <Route path="dashboard/applications" element={<ProtectedRoute><MyApplications /></ProtectedRoute>} />
           <Route path="dashboard/matches" element={<ProtectedRoute><AIMatches /></ProtectedRoute>} />
           <Route path="dashboard/cv-feedback" element={<ProtectedRoute><CVFeedback /></ProtectedRoute>} />
-          <Route path="dashboard/ai-assistant" element={<ProtectedRoute><AICareerAssistant /></ProtectedRoute>} />
           <Route path="dashboard/profile" element={<ProtectedRoute><CreateProfile /></ProtectedRoute>} />
           <Route path="dashboard/settings" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
 

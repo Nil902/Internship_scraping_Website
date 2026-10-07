@@ -4,14 +4,14 @@ import { AuthContext } from '../../context/AuthContext';
 
 const NAV_LINKS = [
   { label: 'Browse Internships', to: '/internships' },
-  { label: 'AI Match', to: '/ai-match' },
+  { label: 'Matches', to: '/ai-match' },
   { label: 'CV Feedback', to: '/cv-feedback' },
   { label: 'How It Works', to: '/how-it-works' },
 ];
 
 export default function TopNavBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { isAuthenticated, isAdmin, user, logout } = useContext(AuthContext);
+  const { isAuthenticated, isAdmin, logout } = useContext(AuthContext);
 
   const navLinkClass = ({ isActive }) =>
 

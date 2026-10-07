@@ -5,6 +5,7 @@ export default function CreateProfile() {
   const [profile, setProfile] = useState({
     name: '',
     major: '',
+    university: '',
     skills: '',
     interests: '',
     availability: 'Available',
@@ -21,9 +22,16 @@ export default function CreateProfile() {
         const data = await api.get('/student/profile');
         if (isMounted && data) {
           let skillsFormatted = data.skills;
+          let interestsFormatted = data.interests;
           try {
             const parsed = JSON.parse(data.skills);
             if (Array.isArray(parsed)) skillsFormatted = parsed.join(', ');
+          } catch {
+            // Keep string as is
+          }
+          try {
+            const parsed = JSON.parse(data.interests);
+            if (Array.isArray(parsed)) interestsFormatted = parsed.join(', ');
           } catch {
             // Keep string as is
           }
@@ -31,8 +39,9 @@ export default function CreateProfile() {
           setProfile({
             name: data.name || '',
             major: data.major || '',
+            university: data.university || '',
             skills: skillsFormatted || '',
-            interests: data.interests || '',
+            interests: interestsFormatted || '',
             availability: data.availability || 'Available',
             location_preference: data.location_preference || 'Phnom Penh'
           });
@@ -57,6 +66,7 @@ export default function CreateProfile() {
       await api.put('/student/profile', {
         name: profile.name,
         major: profile.major,
+        university: profile.university,
         skills: profile.skills,
         interests: profile.interests,
         availability: profile.availability,
@@ -77,7 +87,7 @@ export default function CreateProfile() {
           Student Profile
         </h1>
         <p className="text-text-md text-[15px]">
-          Keep your skills and academic background updated to get accurate AI internship matches.
+          Keep your skills and academic background updated to improve your internship matches.
         </p>
       </div>
 
@@ -119,7 +129,7 @@ export default function CreateProfile() {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-text-lo mb-1.5" htmlFor="major">
-                University & Major
+                Major
               </label>
               <input
                 id="major"
@@ -127,9 +137,14 @@ export default function CreateProfile() {
                 value={profile.major}
                 onChange={(e) => setProfile({ ...profile, major: e.target.value })}
                 required
-                placeholder="e.g. Computer Science, Royal University of Phnom Penh (RUPP)"
+                placeholder="e.g. Computer Science"
                 className="w-full px-4 py-2.5 bg-surface-2 rounded-xl text-sm border-0 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all"
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-text-lo mb-1.5" htmlFor="university">University</label>
+              <input id="university" type="text" value={profile.university} onChange={(e) => setProfile({ ...profile, university: e.target.value })} placeholder="e.g. Royal University of Phnom Penh" className="w-full px-4 py-2.5 bg-surface-2 rounded-xl text-sm border-0 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -186,7 +201,12 @@ export default function CreateProfile() {
                 placeholder="e.g. React, Python, Tailwind CSS, SQL, Figma"
                 className="w-full px-4 py-2.5 bg-surface-2 rounded-xl text-sm border-0 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all"
               />
-              <p className="text-[11px] text-text-lo mt-1">These skills are used by the AI engine to calculate your match scores.</p>
+              <p className="text-[11px] text-text-lo mt-1">These skills help rank listings that mention your experience.</p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-text-lo mb-1.5" htmlFor="interests">Career Interests (comma-separated)</label>
+              <input id="interests" type="text" value={profile.interests} onChange={e => setProfile({ ...profile, interests: e.target.value })} placeholder="e.g. Product Design, Data Analysis, Community Work" className="w-full px-4 py-2.5 bg-surface-2 rounded-xl text-sm border-0 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all" />
+              <p className="text-[11px] text-text-lo mt-1">Add the topics or roles you would like to explore.</p>
             </div>
           </div>
 

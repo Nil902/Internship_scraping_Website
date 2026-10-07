@@ -1,4 +1,5 @@
-import asyncio
+import threading
+from zoneinfo import ZoneInfo
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.cron import CronTrigger
@@ -8,15 +9,34 @@ from scrape_websites import scrape_jobnet
 
 logger = logging.getLogger("internkh.scheduler")
 scheduler = AsyncIOScheduler()
+scrape_lock = threading.Lock()
+
+def _run_scrape():
+    try:
+        scrape_jobnet()
+        logger.info("Scheduled scraping finished")
+    except Exception:
+        logger.exception("Scraping failed")
+    finally:
+        scrape_lock.release()
 
 def run_automated_scraping():
     """Background task executed on schedule."""
-    print("\n⏰ [Automated Scheduler] Starting scheduled scraping job...")
+    if not scrape_lock.acquire(blocking=False):
+        logger.info("Skipping scrape because one is already running")
+        return False
+    _run_scrape()
+    return True
+
+def start_manual_scrape():
+    if not scrape_lock.acquire(blocking=False):
+        return False
     try:
-        scrape_jobnet()
-        print("✅ [Automated Scheduler] Scheduled scraping finished successfully.\n")
-    except Exception as e:
-        print(f"❌ [Automated Scheduler] Scraping error: {e}\n")
+        threading.Thread(target=_run_scrape, daemon=True).start()
+    except Exception:
+        scrape_lock.release()
+        raise
+    return True
 
 def start_scheduler():
     """Starts the background scheduler when FastAPI boots up."""
@@ -32,7 +52,7 @@ def start_scheduler():
     # 2. Also run every morning at 3:00 AM (Cambodia Time / UTC+7)
     scheduler.add_job(
         run_automated_scraping,
-        trigger=CronTrigger(hour=3, minute=0),
+        trigger=CronTrigger(hour=3, minute=0, timezone=ZoneInfo("Asia/Phnom_Penh")),
         id="daily_morning_scraper",
         name="Daily morning fresh crawl",
         replace_existing=True

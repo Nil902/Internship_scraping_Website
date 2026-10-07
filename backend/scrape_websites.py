@@ -62,11 +62,7 @@ def _extract_company_from_slug(slug: str) -> str:
         if fragment in slug_lower:
             return company
 
-    # Fallback: last 2-3 words of the slug are usually the company
-    words = slug.split()
-    if len(words) >= 4:
-        return " ".join(words[-2:]).title()
-    return "JobNet Partner"
+    return "Company not specified"
 
 
 def scrape_jobnet():
@@ -128,7 +124,7 @@ def scrape_jobnet():
                     field = extract_field(job_title, slug_clean)
                     salary = extract_salary(raw_text)
                     duration = extract_duration(raw_text)
-                    location = extract_location(raw_text) or "Phnom Penh"
+                    location = extract_location(raw_text)
                     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
                     new_item = InternshipListing(
@@ -143,7 +139,8 @@ def scrape_jobnet():
                         requirements="Check the original JobNet listing for specific requirements.",
                         source="JobNet",
                         link=full_link,
-                        is_active=True,
+                        is_active=False,
+                        review_status="pending",
                         date_added=now,
                         date_updated=now,
                     )

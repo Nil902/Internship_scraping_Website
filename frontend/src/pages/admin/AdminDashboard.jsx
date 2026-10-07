@@ -39,7 +39,7 @@ export default function AdminDashboard() {
   const statCards = [
     { icon: "work", value: stats.active_internships, label: "Active Internships", iconBg: "bg-primary" },
     { icon: "people", value: stats.total_students, label: "Registered Students", iconBg: "bg-accent" },
-    { icon: "business", value: stats.partner_companies, label: "Partner Companies", iconBg: "bg-info" },
+    { icon: "business", value: stats.partner_companies, label: "Companies with Listings", iconBg: "bg-info" },
     { icon: "pending_actions", value: stats.pending_verifications, label: "Pending Review", iconBg: "bg-warning" },
   ];
 

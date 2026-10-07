@@ -1,14 +1,19 @@
-import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useState, useEffect, useContext } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
+import { AuthContext } from '../../context/AuthContext';
 
 export default function InternshipDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useContext(AuthContext);
   const [internship, setInternship] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [applied, setApplied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [actionBusy, setActionBusy] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -30,23 +35,43 @@ export default function InternshipDetail() {
     return () => { isMounted = false; };
   }, [id]);
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    api.get('/student/applications').then(items => {
+      const record = items.find(item => item.listing_id === Number(id));
+      setSaved(record?.status === 'saved');
+      setApplied(!!record && record.status !== 'saved');
+    }).catch(() => {});
+  }, [id, isAuthenticated]);
+
+  const requireAccount = () => {
+    if (isAuthenticated) return false;
+    navigate('/signin', { state: { message: 'Sign in to track this internship.' } });
+    return true;
+  };
+
   const handleApply = async () => {
+    if (requireAccount()) return;
+    setActionError(''); setActionBusy(true);
     try {
       await api.post('/student/applications', { listing_id: parseInt(id), status: 'applied' });
       setApplied(true);
+      setSaved(false);
     } catch (err) {
-      console.log('Application note:', err.message);
-      setApplied(true); // set local state for feedback
-    }
+      setActionError(err.message);
+    } finally { setActionBusy(false); }
   };
 
   const handleSave = async () => {
+    if (requireAccount()) return;
+    setActionError(''); setActionBusy(true);
     try {
-      await api.post('/student/applications', { listing_id: parseInt(id), status: 'saved' });
+      if (saved) await api.delete(`/student/applications/${id}`);
+      else await api.post('/student/applications', { listing_id: parseInt(id), status: 'saved' });
       setSaved(!saved);
     } catch (err) {
-      setSaved(!saved);
-    }
+      setActionError(err.message);
+    } finally { setActionBusy(false); }
   };
 
   const getInitials = (name) => {
@@ -112,20 +137,6 @@ export default function InternshipDetail() {
                   <div className="w-16 h-16 rounded-2xl bg-surface-2 border border-surface-3 flex items-center justify-center text-primary font-display font-bold text-[22px] flex-shrink-0 overflow-hidden shadow-sm">
                     {internship.source === 'Telegram' ? (
                       <span className="material-symbols-rounded text-blue-500 text-[36px]">send</span>
-                    ) : internship.source === 'BongThom' ? (
-                      <img
-                        src="https://www.google.com/s2/favicons?domain=bongthom.com&sz=128"
-                        alt="BongThom"
-                        className="w-10 h-10 object-contain"
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
-                    ) : internship.source === 'CamHR' ? (
-                      <img
-                        src="https://www.google.com/s2/favicons?domain=camhr.com&sz=128"
-                        alt="CamHR"
-                        className="w-10 h-10 object-contain"
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
                     ) : (
                       <span>{getInitials(internship.company)}</span>
                     )}
@@ -139,7 +150,7 @@ export default function InternshipDetail() {
                       <span>·</span>
                       <span className="flex items-center gap-1">
                         <span className="material-symbols-rounded text-[14px]">location_on</span>
-                        {internship.location || 'Phnom Penh'}
+                        {internship.location || 'Location unspecified'}
                       </span>
                     </p>
                   </div>
@@ -149,6 +160,8 @@ export default function InternshipDetail() {
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button
                     onClick={handleSave}
+                    disabled={actionBusy || applied}
+                    aria-label={saved ? 'Remove bookmark' : 'Save internship'}
                     className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
                       saved ? 'bg-primary text-white' : 'bg-surface-2 text-text-md hover:text-primary hover:bg-primary-pale'
                     }`}
@@ -157,7 +170,7 @@ export default function InternshipDetail() {
                       {saved ? 'bookmark' : 'bookmark_border'}
                     </span>
                   </button>
-                  {internship.link && internship.link.startsWith('http') ? (
+                  {/^(https?):\/\//.test(internship.link || '') ? (
                     <a
                       href={internship.link}
                       target="_blank"
@@ -167,22 +180,10 @@ export default function InternshipDetail() {
                       Apply on {internship.source || 'Original Site'}
                       <span className="material-symbols-rounded text-[16px]">open_in_new</span>
                     </a>
-                  ) : (
-                    <button
-                      onClick={handleApply}
-                      disabled={applied}
-                      className={`flex-1 sm:flex-none px-7 py-3 rounded-xl font-semibold text-[14px] transition-all flex items-center justify-center gap-2 shadow-md ${
-                        applied
-                          ? 'bg-success text-white'
-                          : 'bg-primary text-white hover:bg-primary-light hover:shadow-lg'
-                      }`}
-                    >
-                      {applied ? 'Application Sent ✓' : 'Apply Now'}
-                      {!applied && <span className="material-symbols-rounded text-[16px]">send</span>}
-                    </button>
-                  )}
+                  ) : <span className="text-sm text-text-lo">Application link unavailable</span>}
                 </div>
               </div>
+              {actionError && <p role="alert" className="text-error text-sm mt-4">{actionError}</p>}
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-surface-2">
@@ -206,7 +207,7 @@ export default function InternshipDetail() {
 
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-info-bg text-info">
                   <span className="material-symbols-rounded text-[14px]">location_on</span>
-                  {internship.location || 'Phnom Penh'}
+                  {internship.location || 'Location unspecified'}
                 </span>
 
                 {internship.date_added && (
@@ -223,7 +224,7 @@ export default function InternshipDetail() {
               <div>
                 <h2 className="font-display font-bold text-[18px] text-text-hi mb-3">About the Role</h2>
                 <p className="text-text-md text-[15px] leading-relaxed whitespace-pre-line">
-                  {internship.description || 'Join this opportunity to gain practical experience in Cambodia.'}
+                  {internship.description || 'Description not provided. Check the original posting for role details.'}
                 </p>
               </div>
 
@@ -254,7 +255,7 @@ export default function InternshipDetail() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-text-lo">Location</span>
-                  <span className="font-semibold text-text-hi">{internship.location || 'Phnom Penh'}</span>
+                  <span className="font-semibold text-text-hi">{internship.location || 'Location unspecified'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-text-lo">Duration</span>
@@ -276,7 +277,7 @@ export default function InternshipDetail() {
 
 
               <div className="pt-4 border-t border-surface-2">
-                {internship.link && internship.link.startsWith('http') ? (
+                {/^(https?):\/\//.test(internship.link || '') ? (
                   <a
                     href={internship.link}
                     target="_blank"
@@ -286,28 +287,18 @@ export default function InternshipDetail() {
                     <span>Apply on {internship.source || 'Original Site'}</span>
                     <span className="material-symbols-rounded text-[16px]">open_in_new</span>
                   </a>
-                ) : (
-                  <button
-                    onClick={handleApply}
-                    disabled={applied}
-                    className="w-full bg-primary text-white py-3 rounded-xl font-semibold text-[14px] hover:bg-primary-light transition-all shadow-sm"
-                  >
-                    {applied ? 'Applied ✓' : 'Submit Application'}
-                  </button>
-                )}
+                ) : <p className="text-sm text-text-md">No application link was provided for this listing.</p>}
+                <button onClick={handleApply} disabled={applied || actionBusy} className="w-full mt-3 border border-primary text-primary py-3 rounded-xl font-semibold text-[14px] hover:bg-primary-pale disabled:opacity-50">
+                  {applied ? 'Tracked as applied' : 'Mark as applied in my tracker'}
+                </button>
+                <p className="text-xs text-text-lo mt-2">This records your progress only. Applications are submitted on the original site.</p>
               </div>
             </div>
 
 
-            {/* AI Fit Card */}
             <div className="bg-accent-light border border-accent/20 rounded-2xl p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-accent font-bold text-[14px] mb-2">
-                <span className="material-symbols-rounded text-[18px]">auto_awesome</span>
-                AI Fit Analysis
-              </div>
-              <p className="text-[13px] text-text-md leading-relaxed">
-                This listing matches skills in modern web development, teamwork, and problem solving. Upload your CV to check your match score!
-              </p>
+              <p className="text-[13px] text-text-md leading-relaxed">Check your profile based matches to see how this role fits your skills.</p>
+              <Link to="/ai-match" className="text-primary text-sm font-semibold mt-2 inline-block">Explore matches →</Link>
             </div>
           </div>
         </div>

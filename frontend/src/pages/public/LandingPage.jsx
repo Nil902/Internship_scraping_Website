@@ -4,12 +4,12 @@ import { api } from '../../api/client';
 
 export default function LandingPage() {
   const [stats, setStats] = useState({
-    active_internships: '200+',
-    partner_companies: '80+',
-    students_placed: '1,200+',
-    match_rate: '94%'
+    active_internships: 0,
+    partner_companies: 0,
+    registered_students: 0
   });
   const [topMatch, setTopMatch] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -21,12 +21,12 @@ export default function LandingPage() {
         ]);
 
         if (isMounted) {
+          setUnavailable(!statsRes || !listingsRes);
           if (statsRes) {
             setStats({
-              active_internships: `${statsRes.active_internships}+`,
-              partner_companies: `${statsRes.partner_companies}+`,
-              students_placed: `${statsRes.students_placed.toLocaleString()}+`,
-              match_rate: statsRes.match_rate || '94%'
+              active_internships: statsRes.active_internships,
+              partner_companies: statsRes.partner_companies,
+              registered_students: statsRes.registered_students
             });
           }
           if (listingsRes && listingsRes.items && listingsRes.items.length > 0) {
@@ -44,14 +44,15 @@ export default function LandingPage() {
 
   return (
     <main className="w-full overflow-x-hidden">
+      {unavailable && <p role="alert" className="bg-warning-bg text-text-hi text-sm text-center px-6 py-3">Live opportunities are temporarily unavailable. Please try again shortly.</p>}
       {/* ── 1. Hero Section ── */}
-      <section className="w-full bg-white px-6 md:px-10 xl:px-16 py-20 md:py-28">
+      <section className="w-full hero-surface px-6 md:px-10 xl:px-16 py-20 md:py-28">
         <div className="max-w-container-max mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-12 lg:gap-16">
           {/* Left Column — Content */}
           <div className="w-full lg:w-[58%]">
             <span className="inline-flex items-center gap-2 bg-accent-light text-accent rounded-full px-3.5 py-1.5 text-xs font-semibold mb-6 border border-accent/20">
               <span className="w-2 h-2 rounded-full bg-accent inline-block animate-pulse" />
-              Powered by Gemini AI Engine
+              Built for Cambodia's next generation
             </span>
 
             <h1 className="font-display text-[38px] sm:text-[46px] md:text-[52px] font-extrabold text-primary leading-[1.12] tracking-tight mb-6">
@@ -59,7 +60,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-text-md text-[16px] md:text-[17px] leading-relaxed max-w-xl mb-10">
-              InternKH connects Cambodian students with verified internship opportunities — powered by AI that understands your major, skills, and goals to surface roles that truly fit.
+              Explore internship opportunities in one place. Build your profile to see which roles share your skills, interests, and preferred location.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -74,7 +75,7 @@ export default function LandingPage() {
                 to="/ai-match"
                 className="border border-border-light bg-surface-2 text-text-hi px-7 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-surface-3 transition-all active:scale-95"
               >
-                Get AI Match
+                Explore Matches
               </Link>
             </div>
           </div>
@@ -84,11 +85,11 @@ export default function LandingPage() {
             <div className="w-full max-w-sm bg-white shadow-xl rounded-3xl p-6 border border-surface-3 select-none">
               <div className="flex items-center justify-between mb-5">
                 <p className="text-[11px] font-bold text-text-lo uppercase tracking-widest">
-                  Live Top Match
+                  {topMatch ? 'Latest opportunity' : 'Your next step'}
                 </p>
                 <span className="inline-flex items-center gap-1 bg-accent-light text-accent text-xs font-bold px-2.5 py-1 rounded-full">
                   <span className="material-symbols-rounded text-[14px]">stars</span>
-                  98% Match
+                  {topMatch ? 'Recently added' : 'Explore roles'}
                 </span>
               </div>
 
@@ -98,10 +99,10 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-[16px] text-text-hi leading-tight">
-                    {topMatch ? topMatch.company : 'TechHub Cambodia'}
+                    {topMatch ? topMatch.company : 'Find your direction'}
                   </h3>
                   <p className="text-text-md text-[13px]">
-                    {topMatch ? topMatch.location : 'Phnom Penh'} · Verified Partner
+                    {topMatch ? topMatch.location || 'Location not specified' : 'Internships across Cambodia'}
                   </p>
                 </div>
               </div>
@@ -109,12 +110,12 @@ export default function LandingPage() {
               <div className="bg-surface-2 rounded-xl px-4 py-3 mb-5">
                 <p className="text-[12px] text-text-lo mb-0.5">Role</p>
                 <p className="font-display font-semibold text-[15px] text-text-hi">
-                  {topMatch ? topMatch.title : 'Frontend Developer Intern'}
+                  {topMatch ? topMatch.title : 'Discover open internships'}
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-2 mb-6">
-                {['React', 'UI/UX', 'Paid Stipend', 'Mentorship'].map((tag) => (
+                {(topMatch ? [topMatch.field, topMatch.duration, topMatch.paid ? 'Paid' : null].filter(Boolean) : ['Browse', 'Save', 'Track']).map((tag) => (
                   <span key={tag} className="text-[12px] font-medium bg-surface-2 text-text-md px-2.5 py-1 rounded-lg">
                     {tag}
                   </span>
@@ -125,7 +126,7 @@ export default function LandingPage() {
                 to={topMatch ? `/internships/${topMatch.id}` : '/internships'}
                 className="block w-full bg-primary text-white text-center rounded-xl py-3 font-semibold text-[14px] hover:bg-primary-light transition-all shadow-sm"
               >
-                View Opportunity
+                {topMatch ? 'View opportunity' : 'Browse internships'}
               </Link>
             </div>
           </div>
@@ -134,12 +135,11 @@ export default function LandingPage() {
 
       {/* ── 2. Live Stats Band ── */}
       <section className="w-full bg-surface-2 py-12 px-6 md:px-10 xl:px-16 border-y border-surface-3">
-        <div className="max-w-container-max mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="max-w-container-max mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
           {[
             { value: stats.active_internships, label: 'Active Internships' },
-            { value: stats.partner_companies, label: 'Partner Companies' },
-            { value: stats.students_placed, label: 'Students Placed' },
-            { value: stats.match_rate, label: 'AI Match Rate' },
+            { value: stats.partner_companies, label: 'Companies with listings' },
+            { value: stats.registered_students, label: 'Student accounts' },
           ].map(({ value, label }) => (
             <div key={label} className="flex flex-col">
               <span className="font-display font-extrabold text-[32px] md:text-[38px] text-primary leading-none mb-1">
@@ -168,13 +168,13 @@ export default function LandingPage() {
             {[
               {
                 icon: 'auto_awesome',
-                title: 'AI-Powered Matching',
-                desc: 'Our Gemini AI engine analyzes your skills, major, and career goals to surface internships tailored specifically to you — not just basic keyword matches.',
+                title: 'Profile based matches',
+                desc: 'Compare your skills, interests, major, and location with the details in each listing.',
               },
               {
                 icon: 'verified',
-                title: 'Verified Only',
-                desc: 'Every listing is reviewed and confirmed to be a legitimate internship opportunity — no fake jobs, and no full-time positions disguised as internships.',
+                title: 'Internship focused',
+                desc: 'Browse roles collected for students and check the original posting before you apply.',
               },
               {
                 icon: 'school',
@@ -203,7 +203,7 @@ export default function LandingPage() {
             Your next internship is one click away
           </h2>
           <p className="text-white/70 text-[16px] mb-10 max-w-lg mx-auto leading-relaxed">
-            Join thousands of Cambodian students who found meaningful internships through InternKH.
+            Create a free profile, save opportunities, and keep track of your progress.
           </p>
           <Link
             to="/signup"
